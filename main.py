@@ -1,42 +1,21 @@
-import json
-from calculations import calculate_total_price
-from calculations import total_by_category
 from calculations import category_by_number
 from calculations import LIST_OF_CATEGORIES_TO_CHOOSE_FROM
-from storage import load_expenses
-from storage import save_expenses
-from expense import Expense
+from calculations import sql_calculate_total_price
+from calculations import sql_calculate_total_price_by_category
+from calculations import sql_delete_category
+from calculations import number_category
+from calculations import select_sql
+from calculations import show_list_of_categories
+from storage import insert_sql
+from storage import crete_table_expenses
+from storage import checking_for_an_empty_table
 
 
-def list_output(expense_list):
-    for number, item in enumerate(expense_list):
-        print(f"{number+1} - {item['Категория']} - {item['Сумма']} грн.")
-
-
-def delete_expenses(expense_list):
-    list_output(expense_list)
-    try:
-        user_input = int(input("Введите число для удаления пункта растрат: "))
-        if 1 <= user_input <= len(expense_list):
-            product_removed = expense_list[user_input-1]
-            del expense_list[user_input - 1]
-            print(f"Категория - {product_removed['Категория']} - УСПЕШНО УДАЛЕНА✅")
-            save_expenses(expense_list)
-        else:
-            print("Надо ввести число предлагаемое из списка")
-    except IndexError:
-        print("Список ПУСТ")
-    except ValueError:
-        print("Нужно ввести ЧИСЛО")
+crete_table_expenses()  # Создается таблица SQL
 
 
 def main():
     flag = True
-    try:
-        general_list = load_expenses()
-    except json.JSONDecodeError:
-        print("Обнаружено что файл поврежден ! ")
-        return
 
     while flag:
 
@@ -62,7 +41,8 @@ def main():
                 print("Надо ввести число!")
                 continue
             try:
-                category_from_list = category_by_number(category_number)
+                category_from_list = category_by_number(category_number,
+                                                        LIST_OF_CATEGORIES_TO_CHOOSE_FROM)
             except ValueError as e:
                 print(e)
                 continue
@@ -72,55 +52,57 @@ def main():
                 print("Надо ввести число!")
                 continue
             try:
-                cost_object = Expense(category_from_list, summ)
+                insert_sql(category_from_list, summ)
             except ValueError as e:
                 print(e)
                 continue
-            general_list.append(cost_object.to_dict())
-            save_expenses(general_list)
+        try:
+            checking_for_an_empty_table()
+        except ValueError as e:
+            print(e)
+        else:
+            if user_input == 2:
+                print("Всего расходов по категориям")
+                for y, x in enumerate(select_sql()):
+                    print(f"{y+1} - {x[0]} - {x[1]} гривен")
 
-        elif user_input == 2:
-            print("Всего расходов по категориям")
-            for category, summ in total_by_category(general_list).items():
-                print(f"{category} - {summ} грн")
+            elif user_input == 3:
+                print(f"Общая сумма расходов составила {sql_calculate_total_price()[0][0]} грн.")
 
-        elif user_input == 3:
-            print(f"Общая сумма расходов составила {calculate_total_price(general_list)} грн. ")
-
-        elif user_input == 4:
-            all_squandered = []
-            total_dict = total_by_category(general_list)
-
-            for number, category in enumerate(total_dict, start=1):
-                all_squandered.append(category)
-                print(f"{number} - {category}")
-
-            if not all_squandered:
-                print("Расходов пока нет")
-                continue
-            else:
+            elif user_input == 4:
+                show_list_of_categories(select_sql())
                 try:
-                    user_category = int(input(
-                        "Выберите категорию продукта чтоб увидеть потраченную сумму: "))
-                    if not 1 <= user_category <= len(all_squandered):
-                        print("Ввели не верный номер!")
-                        continue
-                    else:
-                        user_category = all_squandered[user_category - 1]
-                        print(f"Сумма потраченная на "
-                              f"{user_category} = {total_dict[user_category]} грн.")
+                    user_input = int(input("Введите число категории: "))
                 except ValueError:
-                    print("Надо ввести цифру для выбора!")
+                    print("Надо ввести число")
+                    continue
+                try:
+                    category = category_by_number(user_input, number_category())
+                except ValueError as e:
+                    print(e)
+                    continue
+                else:
+                    if sql_calculate_total_price_by_category(category)[0][0] is None:
+                        print("Ошибка")
+                    else:
+                        print(f"{sql_calculate_total_price_by_category(category)[0][0]} - "
+                              f"{sql_calculate_total_price_by_category(category)[0][1]} грн.")
 
-        elif user_input == 5:
-            delete_expenses(general_list)
+            elif user_input == 5:
+                show_list_of_categories(select_sql())
+                try:
+                    user_input = int(input("Введите число категории: "))
+                except ValueError:
+                    print("Надо ввести число")
+                    continue
+                else:
+                    category = category_by_number(user_input, number_category())
+                    sql_delete_category(category)
+                    print(f"Категория '{category}' успешно удалена")
 
-        elif user_input == 6:
+        if user_input == 6:
             flag = False
             print("Програма завершила работу")
-
-        else:
-            print("Такого пункта НЕТУ !")
 
 
 if __name__ == "__main__":

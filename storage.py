@@ -1,4 +1,5 @@
 import json
+import sqlite3
 
 
 def load_expenses(file_path="expenses.json"):
@@ -12,3 +13,29 @@ def load_expenses(file_path="expenses.json"):
 def save_expenses(expense_list, file_path="expenses.json"):
     with open(file_path, 'w', encoding="utf-8") as file:
         json.dump(expense_list, file, ensure_ascii=False, indent=4)
+
+
+def checking_for_an_empty_table():
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+    cursor.execute("SELECT COUNT(*) FROM expenses")
+    if cursor.fetchone()[0] == 0:
+        raise ValueError("В таблице ничего нет, добавьте какой-то расход")
+
+
+def crete_table_expenses():
+    conntext = sqlite3.connect("expenses.db")
+    cursor = conntext.cursor()
+    cursor.execute(
+        '''CREATE TABLE IF NOT EXISTS expenses
+        (id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, amount INTEGER)''')
+
+
+def insert_sql(category, amount):
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+    if amount > 0:
+        cursor.execute("INSERT INTO expenses (category, amount) VALUES (?, ?)", (category, amount))
+        connection.commit()
+    elif amount <= 0:
+        raise ValueError("Значение меньше или ровно 0")
