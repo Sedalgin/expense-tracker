@@ -6,3 +6,4 @@ CLAUDE.md
 .claude/
 *.pdf
 .DS_Store
+expenses.db
