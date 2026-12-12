@@ -39,3 +39,41 @@ def insert_sql(category, amount):
         connection.commit()
     elif amount <= 0:
         raise ValueError("Значение меньше или ровно 0")
+
+
+def select_sql():
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+    cursor.execute("SELECT category, SUM(amount) FROM expenses GROUP BY category ORDER BY SUM(amount) DESC")
+    return cursor.fetchall()
+
+
+def number_category():
+    expense_categories = []
+    all_expenses = select_sql()
+    for category in all_expenses:
+        expense_categories.append(category[0])
+    return expense_categories
+
+
+def sql_calculate_total_price():
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+    cursor.execute("SELECT SUM(amount) FROM expenses")
+    return cursor.fetchall()
+
+
+def sql_calculate_total_price_by_category(user_category):
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+    cursor.execute("SELECT category, SUM(amount) FROM expenses WHERE category = ?",
+                   (user_category,))
+    return cursor.fetchall()
+
+
+def sql_delete_category(user_category):
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+    cursor.execute("DELETE FROM expenses WHERE category = ?", (user_category,))
+    connection.commit()
+    return cursor.fetchall()

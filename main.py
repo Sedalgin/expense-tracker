@@ -1,10 +1,10 @@
 from calculations import category_by_number
 from calculations import LIST_OF_CATEGORIES_TO_CHOOSE_FROM
-from calculations import sql_calculate_total_price
-from calculations import sql_calculate_total_price_by_category
-from calculations import sql_delete_category
-from calculations import number_category
-from calculations import select_sql
+from storage import sql_calculate_total_price
+from storage import sql_calculate_total_price_by_category
+from storage import sql_delete_category
+from storage import number_category
+from storage import select_sql
 from calculations import show_list_of_categories
 from storage import insert_sql
 from storage import crete_table_expenses
@@ -95,8 +95,12 @@ def main():
                 except ValueError:
                     print("Надо ввести число")
                     continue
-                else:
+                try:
                     category = category_by_number(user_input, number_category())
+                except ValueError as e:
+                    print(e)
+                    continue
+                else:
                     sql_delete_category(category)
                     print(f"Категория '{category}' успешно удалена")
 

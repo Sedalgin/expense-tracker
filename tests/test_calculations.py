@@ -10,15 +10,23 @@ from calculations import category_by_number
 from calculations import LIST_OF_CATEGORIES_TO_CHOOSE_FROM
 
 
-@pytest.mark.parametrize("number", [0, -1, 6])
-def test_category_by_number(number):
+@pytest.mark.parametrize("number, expenses", [
+    (len(LIST_OF_CATEGORIES_TO_CHOOSE_FROM)+1, LIST_OF_CATEGORIES_TO_CHOOSE_FROM),
+    (0, LIST_OF_CATEGORIES_TO_CHOOSE_FROM),
+    (-1, LIST_OF_CATEGORIES_TO_CHOOSE_FROM),
+    ])
+def test_category_by_number(number, expenses):
     with pytest.raises(ValueError):
-        category_by_number(number)
+        category_by_number(number, expenses)
 
 
-@pytest.mark.parametrize("number", [1, 2, 5])
-def test_category_by_number_1(number):
-    result = category_by_number(number)
+@pytest.mark.parametrize("number, expenses", [
+    (4, LIST_OF_CATEGORIES_TO_CHOOSE_FROM),
+    (1, LIST_OF_CATEGORIES_TO_CHOOSE_FROM),
+    (2, LIST_OF_CATEGORIES_TO_CHOOSE_FROM),
+])
+def test_category_by_number_1(number, expenses):
+    result = category_by_number(number, expenses)
     assert result == LIST_OF_CATEGORIES_TO_CHOOSE_FROM[number-1]
 
 
