@@ -23,16 +23,16 @@ def checking_for_an_empty_table():
         raise ValueError("В таблице ничего нет, добавьте какой-то расход")
 
 
-def crete_table_expenses():
-    conntext = sqlite3.connect("expenses.db")
+def crete_table_expenses(file_path="expenses.db"):
+    conntext = sqlite3.connect(file_path)
     cursor = conntext.cursor()
     cursor.execute(
         '''CREATE TABLE IF NOT EXISTS expenses
         (id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, amount INTEGER)''')
 
 
-def insert_sql(category, amount):
-    connection = sqlite3.connect("expenses.db")
+def insert_sql(category, amount, file_path="expenses.db"):
+    connection = sqlite3.connect(file_path)
     cursor = connection.cursor()
     if amount > 0:
         cursor.execute("INSERT INTO expenses (category, amount) VALUES (?, ?)", (category, amount))
@@ -41,10 +41,11 @@ def insert_sql(category, amount):
         raise ValueError("Значение меньше или ровно 0")
 
 
-def select_sql():
-    connection = sqlite3.connect("expenses.db")
+def select_sql(file_path="expenses.db"):
+    connection = sqlite3.connect(file_path)
     cursor = connection.cursor()
-    cursor.execute("SELECT category, SUM(amount) FROM expenses GROUP BY category ORDER BY SUM(amount) DESC")
+    cursor.execute("SELECT category, "
+                   "SUM(amount) FROM expenses GROUP BY category ORDER BY SUM(amount) DESC")
     return cursor.fetchall()
 
 
@@ -56,8 +57,8 @@ def number_category():
     return expense_categories
 
 
-def sql_calculate_total_price():
-    connection = sqlite3.connect("expenses.db")
+def sql_calculate_total_price(file_path="expenses.db"):
+    connection = sqlite3.connect(file_path)
     cursor = connection.cursor()
     cursor.execute("SELECT SUM(amount) FROM expenses")
     return cursor.fetchall()
