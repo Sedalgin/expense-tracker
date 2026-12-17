@@ -2,20 +2,37 @@ import sqlite3
 import pytest
 from faker import Faker
 from storage import crete_table_expenses
-from storage import select_sql
+from storage import select_sql_category
 from expense import Expense
 from storage import save_expenses
 from storage import load_expenses
 from storage import insert_sql
+from storage import sql_calculate_total_price
+from storage import sql_delete_category
+from storage import select_sql
+from calculations import category_by_number
+from storage import sql_calculate_total_price_by_category
+
+
+def calculate_key_value_add_dictionary(expense_list):
+    expense_dict = {}
+    for tuple_category_amount in expense_list:
+        category, amount = tuple_category_amount[0], tuple_category_amount[1]
+        if category not in expense_dict:
+            expense_dict[category] = amount
+        else:
+            expense_dict[category] += amount
+
+    return expense_dict
 
 
 @pytest.fixture
-def category_1(tmp_path):
+def preparing_an_sql_file(tmp_path):
     fake = Faker("uk_UA")
     test_1 = tmp_path / "test_insert_sql.db"
     crete_table_expenses(test_1)
     expense = []
-    for _ in range(10):
+    for _ in range(1000):
         category = fake.word()
         amount = fake.random_int(1, 10000)
         insert_sql(category, amount, test_1)
@@ -50,20 +67,41 @@ def test_insert_sql_01(category_2, amount, tmp_path):
 def test_select_sql(tmp_path):
     test_1 = tmp_path / "test_select_sql.db"
     crete_table_expenses(test_1)
-    assert select_sql(test_1) == []
+    assert select_sql_category(test_1) == []
 
 
-def test_select_sql_1(category_1):
-    test_1, expense = category_1
-    expense_dict = {}
-    for x in expense:
-        category, amount = x[0], x[1]
-        if category not in expense_dict:
-            expense_dict[category] = amount
-        else:
-            expense_dict[category] += amount
-    desc_expenses = sorted(expense_dict.items(), key=lambda item: item[1], reverse=True)
-    assert desc_expenses == select_sql(test_1)
+def test_select_sql_1(preparing_an_sql_file):
+    test_1, expense = preparing_an_sql_file
+    resulting_dictionary = calculate_key_value_add_dictionary(expense)
+    desc_expenses = sorted(resulting_dictionary.items(), key=lambda item: (-item[1], item[0]))
+    assert desc_expenses == select_sql_category(test_1)
+
+
+def test_sql_calculate_total_price(preparing_an_sql_file):
+    test_1, expense = preparing_an_sql_file
+    count = 0
+    for amount in expense:
+        count += amount[1]
+    assert count == sql_calculate_total_price(test_1)[0][0]
+
+
+@pytest.mark.parametrize("number", [1, 2, 3, 4, 10])
+def test_sql_calculate_total_price_by_category(number, preparing_an_sql_file):
+    test_1, expense = preparing_an_sql_file
+    expense_category = [category[0] for category in expense]
+    category_check = category_by_number(number, expense_category)
+    resulting_dictionary = calculate_key_value_add_dictionary(expense)
+    tuple_for_checks = (category_check, resulting_dictionary[category_check])
+    assert sql_calculate_total_price_by_category(category_check, test_1)[0] == tuple_for_checks
+
+
+@pytest.mark.parametrize("number", [1, 2, 3, 4, 10])
+def test_sql_delete_category(number, preparing_an_sql_file):
+    test_1, expense = preparing_an_sql_file
+    sql_delete_category(number, test_1)
+    expense_id = [x[0] for x in select_sql(test_1)]
+    assert number not in expense_id
+    assert len(select_sql(test_1)) + 1 == len(expense)
 
 
 def test_save_expenses(tmp_path):

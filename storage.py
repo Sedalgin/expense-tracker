@@ -28,7 +28,14 @@ def crete_table_expenses(file_path="expenses.db"):
     cursor = conntext.cursor()
     cursor.execute(
         '''CREATE TABLE IF NOT EXISTS expenses
-        (id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, amount INTEGER)''')
+        (id INTEGER PRIMARY KEY, category TEXT, amount INTEGER)''')
+
+
+def select_sql(file_path="expenses.db"):
+    connection = sqlite3.connect(file_path)
+    cursor = connection.cursor()
+    cursor.execute("SELECT * FROM expenses")
+    return cursor.fetchall()
 
 
 def insert_sql(category, amount, file_path="expenses.db"):
@@ -41,17 +48,17 @@ def insert_sql(category, amount, file_path="expenses.db"):
         raise ValueError("Значение меньше или ровно 0")
 
 
-def select_sql(file_path="expenses.db"):
+def select_sql_category(file_path="expenses.db"):
     connection = sqlite3.connect(file_path)
     cursor = connection.cursor()
-    cursor.execute("SELECT category, "
-                   "SUM(amount) FROM expenses GROUP BY category ORDER BY SUM(amount) DESC")
+    cursor.execute("SELECT category, SUM(amount) "
+                   "FROM expenses GROUP BY category ORDER BY SUM(amount) DESC, category")
     return cursor.fetchall()
 
 
 def number_category():
     expense_categories = []
-    all_expenses = select_sql()
+    all_expenses = select_sql_category()
     for category in all_expenses:
         expense_categories.append(category[0])
     return expense_categories
@@ -64,17 +71,17 @@ def sql_calculate_total_price(file_path="expenses.db"):
     return cursor.fetchall()
 
 
-def sql_calculate_total_price_by_category(user_category):
-    connection = sqlite3.connect("expenses.db")
+def sql_calculate_total_price_by_category(user_category, file_path="expenses.db"):
+    connection = sqlite3.connect(file_path)
     cursor = connection.cursor()
     cursor.execute("SELECT category, SUM(amount) FROM expenses WHERE category = ?",
                    (user_category,))
     return cursor.fetchall()
 
 
-def sql_delete_category(user_category):
-    connection = sqlite3.connect("expenses.db")
+def sql_delete_category(user_id, file_path="expenses.db"):
+    connection = sqlite3.connect(file_path)
     cursor = connection.cursor()
-    cursor.execute("DELETE FROM expenses WHERE category = ?", (user_category,))
+    cursor.execute("DELETE FROM expenses WHERE id = ?", (user_id,))
     connection.commit()
     return cursor.fetchall()
