@@ -44,7 +44,9 @@ def insert_sql(category, amount, file_path="expenses.db"):
     if amount > 0:
         cursor.execute("INSERT INTO expenses (category, amount) VALUES (?, ?)", (category, amount))
         connection.commit()
+        connection.close()
     elif amount <= 0:
+        connection.close()
         raise ValueError("Значение меньше или ровно 0")
 
 
@@ -83,5 +85,9 @@ def sql_delete_category(user_id, file_path="expenses.db"):
     connection = sqlite3.connect(file_path)
     cursor = connection.cursor()
     cursor.execute("DELETE FROM expenses WHERE id = ?", (user_id,))
-    connection.commit()
-    return cursor.fetchall()
+    if cursor.rowcount == 0:
+        connection.close()
+        raise ValueError("Такого ID нету в списке")
+    else:
+        connection.commit()
+        connection.close()

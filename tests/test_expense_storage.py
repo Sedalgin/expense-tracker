@@ -96,8 +96,11 @@ def test_sql_calculate_total_price_by_category(number, preparing_an_sql_file):
 
 
 @pytest.mark.parametrize("number", [1, 2, 3, 4, 10])
-def test_sql_delete_category(number, preparing_an_sql_file):
+def test_sql_delete(number, preparing_an_sql_file):
     test_1, expense = preparing_an_sql_file
+    missing_id = len(select_sql(test_1))+1
+    with pytest.raises(ValueError):
+        sql_delete_category(missing_id, test_1)
     sql_delete_category(number, test_1)
     expense_id = [x[0] for x in select_sql(test_1)]
     assert number not in expense_id

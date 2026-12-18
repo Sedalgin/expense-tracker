@@ -1,4 +1,3 @@
-from storage import select_sql
 LIST_OF_CATEGORIES_TO_CHOOSE_FROM = ["Продукты", "Жилье", "Транспорт", "Здоровье", "Шопинг"]
 
 
@@ -52,11 +51,3 @@ def filter_by_min_amount(expense_list, min_amount):
 def show_list_of_categories(expenses_list):
     for number, category in enumerate(expenses_list):
         print(f"{number+1} - {category[0]}")
-
-
-def check_select_category(user_input):
-    expense_id = []
-    for id_user in select_sql():
-        expense_id.append(id_user[0])
-    if user_input not in expense_id:
-        raise ValueError("Такого ID нету в базе")

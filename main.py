@@ -5,9 +5,8 @@ from storage import sql_calculate_total_price_by_category
 from storage import sql_delete_category
 from storage import number_category
 from storage import select_sql_category
-from calculations import check_select_category
+from storage import select_sql
 from calculations import show_list_of_categories
-from calculations import select_sql
 from storage import insert_sql
 from storage import crete_table_expenses
 from storage import checking_for_an_empty_table
@@ -105,13 +104,12 @@ def main():
                     print("Надо ввести число")
                     continue
                 try:
-                    check_select_category(user_input)
+                    sql_delete_category(user_input)
                 except ValueError as e:
                     print(e)
                     continue
                 else:
-                    sql_delete_category(user_input)
-                    print(f"Категория '{user_input}' успешно удалена")
+                    print(f"Расход под ID '{user_input}' успешно удален")
 
 
 if __name__ == "__main__":
